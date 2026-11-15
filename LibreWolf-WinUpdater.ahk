@@ -89,7 +89,8 @@ Global _Updater       := Browser " WinUpdater"
 , _UpdateError        := "Error while updating{}."
 , _SilentUpdateError  := "Silent update did not complete.`nDo you want to run the interactive installer?"
 , _NewVersionFound    := "New version available.`nClose " Browser " to continue..."
-, _NoNewVersion       := "No new version. <a>Reinstall</a> if issues occur."
+, _NoNewVersion       := "No new version."
+, _Reinstall          := "<a>Reinstall</a> if issues occur."
 , _ExtractionError    := "Could not extract the {Task} archive.`nMake sure " Browser " is not running and restart the updater."
 , _MoveToTargetError  := "Could not move the following file into the target folder:`n{}"
 , _IsUpdating         := "Update in progress..."
@@ -440,8 +441,8 @@ GetNewVersion(Waited = False) {
 ;MsgBox, ReleaseInfo = %ReleaseInfo%`nCurrentVersion = %CurrentVersion%`nNewVersion = %NewVersion%
 	IniRead, LastUpdateTo, %IniFile%, Log, LastUpdateTo, False
 	If (!VerCompare(NewVersion, ">" CurrentVersion)) {
-		Progress(_NoNewVersion, True)
 		Log("LastResult", _NoNewVersion)
+		Progress(_NoNewVersion " " _Reinstall, True)
 		Return False
 	}
 	Return NewVersion
