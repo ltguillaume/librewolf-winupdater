@@ -1,6 +1,6 @@
 ; LibreWolf WinUpdater - https://librewolf.dev/librewolf/winupdater
-;@Ahk2Exe-SetFileVersion 1.21.0
-;@Ahk2Exe-SetProductVersion 1.21.0
+;@Ahk2Exe-SetFileVersion 1.21.1
+;@Ahk2Exe-SetProductVersion 1.21.1
 
 ;@Ahk2Exe-Base Unicode 32*
 ;@Ahk2Exe-SetCompanyName LibreWolf Community
@@ -60,6 +60,7 @@ Global _Updater       := Browser " WinUpdater"
 , _Failed             := " Failed."
 , _GetPathError       := "Could not find the browser path.`nBrowse to {} in the following dialog."
 , _SelectFileTitle    := _Title " - Select " BrowserExe "..."
+, _Delayed            := "Update check delayed for {} seconds..."
 , _WritePermError     := "Could not write to {}. Please check the current user account's write permissions for this folder."
 , _CopyError          := "Could not copy {}"
 , _32BitLW            := "LibreWolf does not provide a 32-bit build anymore."
@@ -100,6 +101,8 @@ Global _Updater       := Browser " WinUpdater"
 
 CheckSettings()
 Init()
+If (Scheduled)
+	Delay()
 CheckArgs()
 CheckPaths()
 GetCurrentVersion()
@@ -271,6 +274,23 @@ CheckPaths() {
 			Goto, CheckPath
 		}
 	}
+}
+
+Delay() {	; Add random delay if the request is on the hour (the old scheduled task config), which is flooding Codeberg
+	FormatTime, Minute,, m
+	If (Minute <> 0)
+		Return
+	Random, Delay, 0, 120
+
+DelayStep:
+	If (Delay < 1)
+		Return
+	Msg := StrReplace(_Delayed, "{}", Round(Delay))
+	GuiControl,, LogField, %Msg%
+	Menu, Tray, Tip, %_Title%`n%Msg%
+	Sleep, 1000
+	Delay--
+	Goto, DelayStep
 }
 
 ThisUpdaterRunning() {
