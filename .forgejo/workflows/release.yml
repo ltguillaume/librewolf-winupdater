@@ -56,7 +56,7 @@ jobs:
       - id: virustotal
         if: ${{ secrets.VT_API_KEY != '' }}
         name: Scan with VirusTotal
-        uses: https://github.com/crazy-max/ghaction-virustotal@v5
+        uses: https://github.com/crazy-max/ghaction-virustotal@v5.0.0
         with:
           vt_api_key: ${{ secrets.VT_API_KEY }}
           files: |
